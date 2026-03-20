@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedLens Pro V1.0 — The AI That Thinks Like an Attacker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+/* ── Reset & Base ─────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --red:      #DC2626;
+  --red-dim:  #991B1B;
+  --red-glow: rgba(220,38,38,0.15);
+  --dark:     #080C10;
+  --surface:  #0D1117;
+  --card:     #111820;
+  --border:   rgba(255,255,255,0.07);
+  --muted:    #4B5563;
+  --subtle:   #6B7280;
+  --text:     #D1D5DB;
+  --bright:   #F9FAFB;
+  --gold:     #F59E0B;
+  --teal:     #0D9488;
+  --blue:     #3B82F6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+
+/* ── Noise texture overlay ───────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ── Scrollbar ──────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--dark); }
+::-webkit-scrollbar-thumb { background: var(--red); }
+
+/* ── Header / Masthead ──────────────────────────── */
+.masthead {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: rgba(8,12,16,0.92);
+  backdrop-filter: blur(20px);
+  z-index: 100;
+}
+
+.masthead-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bright);
+  letter-spacing: 0.02em;
+}
+
+.masthead-logo .dot {
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.6); }
+  50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); }
+}
+
+.masthead-meta {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.masthead-tag {
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 2px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── Hero ───────────────────────────────────────── */
+.hero {
+  position: relative;
+  min-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 48px 64px;
+  overflow: hidden;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(220,38,38,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(220,38,38,0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 100%);
+}
+
+.hero-glow {
+  position: absolute;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 900px; height: 700px;
+  background: radial-gradient(ellipse, rgba(220,38,38,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--red);
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px, 8vw, 110px);
+  font-weight: 900;
+  line-height: 0.95;
+  color: var(--bright);
+  max-width: 900px;
+  margin-bottom: 32px;
+  letter-spacing: -0.02em;
+}
+
+.hero-title .accent {
+  color: var(--red);
+  font-style: italic;
+}
+
+.hero-title .version {
+  font-size: 0.35em;
+  font-weight: 400;
+  color: var(--muted);
+  display: inline-block;
+  vertical-align: super;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hero-deck {
+  font-size: 19px;
+  font-weight: 300;
+  color: var(--subtle);
+  max-width: 640px;
+  line-height: 1.65;
+  margin-bottom: 48px;
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
+}
+
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.byline-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--red-dim), var(--red));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(220,38,38,0.3);
+}
+
+.byline-text { line-height: 1.3; }
+.byline-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bright);
+}
+.byline-role {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  margin-left: auto;
+}
+
+.stat-item {
+  text-align: right;
+}
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--bright);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* ── Article layout ─────────────────────────────── */
+.article-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 48px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 80px;
+  align-items: start;
+}
+
+/* ── Sidebar ────────────────────────────────────── */
+.sidebar {
+  position: sticky;
+  top: 90px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--red) transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 3px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--red);
+  border-radius: 2px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--red-dim);
+}
+
+.sidebar-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.sidebar-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 13px;
+}
+
+.sidebar-stat:last-child { border-bottom: none; }
+
+.sidebar-stat-key { color: var(--subtle); }
+.sidebar-stat-val {
+  color: var(--bright);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.sidebar-stat-val.red { color: var(--red); }
+.sidebar-stat-val.gold { color: var(--gold); }
+.sidebar-stat-val.teal { color: var(--teal); }
+
+.toc-item {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--subtle);
+  cursor: pointer;
+  transition: color 0.2s;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  text-decoration: none;
+}
+
+.toc-item:hover { color: var(--bright); }
+.toc-item:last-child { border-bottom: none; }
+
+.toc-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--red);
+  width: 20px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+/* ── Main prose ─────────────────────────────────── */
+.prose { max-width: 720px; }
+
+.section { margin-bottom: 72px; scroll-margin-top: 80px; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--red);
+  letter-spacing: 0.15em;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--bright);
+  line-height: 1.2;
+}
+
+.section-title-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+p {
+  margin-bottom: 20px;
+  font-size: 16.5px;
+  line-height: 1.82;
+  color: var(--text);
+}
+
+strong {
+  color: var(--bright);
+  font-weight: 500;
+}
+
+em { color: var(--subtle); font-style: italic; }
+
+/* ── Drop cap ───────────────────────────────────── */
+.drop-cap::first-letter {
+  font-family: 'Playfair Display', serif;
+  font-size: 5.4em;
+  font-weight: 900;
+  float: left;
+  line-height: 0.75;
+  margin: 6px 12px -4px 0;
+  color: var(--red);
+}
+
+/* ── Pull quote ─────────────────────────────────── */
+.pull-quote {
+  border-left: 3px solid var(--red);
+  margin: 48px 0;
+  padding: 24px 32px;
+  background: linear-gradient(135deg, rgba(220,38,38,0.06), transparent);
+}
+
+.pull-quote p {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--bright);
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+.pull-quote cite {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--red);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-style: normal;
+}
+
+/* ── Code / terminal block ──────────────────────── */
+.terminal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 32px 0;
+  overflow: hidden;
+}
+
+.terminal-bar {
+  background: rgba(255,255,255,0.04);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.terminal-dot.r { background: #EF4444; }
+.terminal-dot.y { background: #F59E0B; }
+.terminal-dot.g { background: #22C55E; }
+
+.terminal-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 4px;
+  letter-spacing: 0.05em;
+}
+
+.terminal-body {
+  padding: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #94A3B8;
+}
+
+.terminal-body .cmd { color: #22C55E; }
+.terminal-body .out { color: #64748B; }
+.terminal-body .hi  { color: #38BDF8; }
+.terminal-body .warn { color: var(--gold); }
+.terminal-body .err  { color: var(--red); }
+.terminal-body .red  { color: var(--red); }
+
+/* ── Feature grid ───────────────────────────────── */
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 40px 0;
+}
+
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.feature-card:hover {
+  border-color: rgba(220,38,38,0.3);
+  transform: translateY(-2px);
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--red), transparent);
+}
+
+.feature-icon {
+  font-size: 22px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.feature-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bright);
+  margin-bottom: 8px;
+}
+
+.feature-desc {
+  font-size: 13.5px;
+  color: var(--subtle);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+/* ── Architecture diagram ───────────────────────── */
+.arch-diagram {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 36px;
+  margin: 40px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 2;
+  color: var(--subtle);
+  overflow-x: auto;
+}
+
+.arch-diagram .layer-title {
+  color: var(--red);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.arch-diagram .box {
+  display: inline-block;
+  border: 1px solid var(--border);
+  padding: 4px 16px;
+  border-radius: 3px;
+  color: var(--bright);
+  background: rgba(255,255,255,0.03);
+}
+
+.arch-diagram .box.red {
+  border-color: rgba(220,38,38,0.4);
+  color: #FCA5A5;
+  background: rgba(220,38,38,0.05);
+}
+
+.arch-diagram .arrow {
+  color: var(--muted);
+  padding: 0 8px;
+}
+
+/* ── Mitre table ────────────────────────────────── */
+.mitre-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 32px 0;
+  font-size: 13px;
+}
+
+.mitre-table th {
+  background: var(--card);
+  color: var(--subtle);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.mitre-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.mitre-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-red    { background: rgba(220,38,38,0.15); color: #FCA5A5; }
+.badge-orange { background: rgba(234,88,12,0.15); color: #FDBA74; }
+.badge-yellow { background: rgba(245,158,11,0.15); color: #FDE68A; }
+.badge-teal   { background: rgba(13,148,136,0.15); color: #5EEAD4; }
+.badge-blue   { background: rgba(59,130,246,0.15); color: #93C5FD; }
+
+/* ── Highlight box ──────────────────────────────── */
+.highlight-box {
+  border: 1px solid rgba(220,38,38,0.25);
+  background: linear-gradient(135deg, rgba(220,38,38,0.06) 0%, rgba(8,12,16,0) 100%);
+  border-radius: 4px;
+  padding: 28px 32px;
+  margin: 40px 0;
+}
+
+.highlight-box-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.highlight-box p { margin-bottom: 0; }
+
+/* ── Developer profile ──────────────────────────── */
+.dev-profile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 40px;
+  margin: 48px 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.dev-avatar {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7C2D12, var(--red));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(220,38,38,0.2), 0 0 40px rgba(220,38,38,0.1);
+  flex-shrink: 0;
+}
+
+.dev-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--bright);
+  margin-bottom: 4px;
+}
+
+.dev-title {
+  font-size: 13px;
+  color: var(--red);
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.dev-bio {
+  font-size: 14.5px;
+  color: var(--subtle);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.dev-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dev-tag {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--subtle);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── Roadmap timeline ───────────────────────────── */
+.timeline {
+  margin: 40px 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 120px auto 1fr;
+  gap: 0 20px;
+  margin-bottom: 0;
+  position: relative;
+}
+
+.timeline-phase {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: 2px;
+  text-align: right;
+}
+
+.timeline-dot-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+  margin-top: 5px;
+  box-shadow: 0 0 10px rgba(220,38,38,0.5);
+}
+
+.timeline-dot.done { background: var(--teal); box-shadow: 0 0 10px rgba(13,148,136,0.5); }
+.timeline-dot.soon { background: var(--gold); box-shadow: 0 0 10px rgba(245,158,11,0.5); }
+
+.timeline-line {
+  width: 1px;
+  flex: 1;
+  background: var(--border);
+  margin: 6px 0;
+  min-height: 40px;
+}
+
+.timeline-content {
+  padding-bottom: 36px;
+}
+
+.timeline-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--bright);
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 13px;
+  color: var(--subtle);
+  margin-bottom: 0;
+  line-height: 1.6;
+}
+
+/* ── Donation tiers ─────────────────────────────── */
+.donation-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 40px 0;
+}
+
+.donation-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.donation-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--red), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.donation-card:hover {
+  border-color: rgba(220,38,38,0.3);
+  transform: translateY(-2px);
+}
+
+.donation-card:hover::before { opacity: 1; }
+
+.donation-card.featured {
+  border-color: rgba(220,38,38,0.35);
+  background: linear-gradient(160deg, rgba(220,38,38,0.07), var(--card));
+}
+
+.donation-card.featured::before { opacity: 1; }
+
+.donation-tier {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.donation-emoji {
+  font-size: 28px;
+  display: block;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+
+.donation-amount {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--bright);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.donation-period {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+.donation-perk {
+  font-size: 12.5px;
+  color: var(--subtle);
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.donation-perk:last-child { border-bottom: none; }
+
+.opensource-banner {
+  background: linear-gradient(135deg, rgba(13,148,136,0.08), rgba(8,12,16,0));
+  border: 1px solid rgba(13,148,136,0.2);
+  border-radius: 4px;
+  padding: 28px 32px;
+  margin: 40px 0;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.opensource-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.opensource-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--bright);
+  margin-bottom: 6px;
+}
+
+.opensource-desc {
+  font-size: 14px;
+  color: var(--subtle);
+  line-height: 1.65;
+  margin-bottom: 0;
+}
+
+/* ── Closing CTA ────────────────────────────────── */
+.closing {
+  border-top: 1px solid var(--border);
+  margin-top: 80px;
+  padding-top: 64px;
+  text-align: center;
+}
+
+.closing-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.closing-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--bright);
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.closing-sub {
+  font-size: 16px;
+  color: var(--subtle);
+  margin-bottom: 36px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--red);
+  color: #fff;
+  padding: 14px 32px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.cta-link:hover {
+  background: var(--red-dim);
+  transform: translateY(-1px);
+}
+
+/* ── Footer ─────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 80px;
+  padding: 40px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.footer-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--subtle);
+}
+
+/* ── Animations ─────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero > * { animation: fadeUp 0.8s ease both; }
+.hero-eyebrow { animation-delay: 0.1s; }
+.hero-title   { animation-delay: 0.2s; }
+.hero-deck    { animation-delay: 0.35s; }
+.hero-meta    { animation-delay: 0.5s; }
+
+/* ── Responsive ─────────────────────────────────── */
+@media (max-width: 1024px) {
+  .article-wrap { grid-template-columns: 1fr; gap: 48px; }
+  .sidebar { position: static; }
+  .donation-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 700px) {
+  .masthead, .hero { padding-left: 24px; padding-right: 24px; }
+  .article-wrap { padding: 48px 24px; }
+  .hero-title { font-size: 44px; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .dev-profile { grid-template-columns: 1fr; }
+  .dev-avatar { width: 64px; height: 64px; font-size: 24px; }
+  .hero-stats { display: none; }
+  .donation-grid { grid-template-columns: 1fr 1fr; }
+  footer { flex-direction: column; gap: 12px; text-align: center; }
+}
+
+/* ── Glossary ────────────────────────────────────── */
+.glossary-grid {
+  margin: 36px 0;
+}
+
+.gloss-letter {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--red);
+  opacity: 0.25;
+  line-height: 1;
+  margin: 36px 0 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.gloss-entry {
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.gloss-entry:last-child { border-bottom: none; }
+
+.gloss-term {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bright);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+
+.gloss-body {
+  font-size: 14.5px;
+  color: var(--subtle);
+  line-height: 1.72;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── Masthead ──────────────────────────────────────── -->
+<header class="masthead">
+  <div class="masthead-logo">
+    <div class="dot"></div>
+    RedLens Intelligence
+  </div>
+  <div style="display:flex; align-items:center; gap:20px;">
+    <span class="masthead-meta">Cybersecurity · AI · Research</span>
+    <span class="masthead-tag">V1.0 Release</span>
+  </div>
+</header>
+
+<!-- ── Hero ─────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-eyebrow">Product Release <span>·</span> June 2025</div>
+
+  <h1 class="hero-title">
+    RedLens<br>
+    <span class="accent">Pro</span><span class="version">&nbsp;v1.0</span>
+  </h1>
+
+  <p class="hero-deck">
+    The AI-powered cybersecurity platform that thinks like an attacker, defends like a strategist — mapping every threat to MITRE ATT&CK in real time.
+  </p>
+
+  <div class="hero-meta">
+    <div class="byline">
+      <div class="byline-avatar">B</div>
+      <div class="byline-text">
+        <div class="byline-name">Bernard Ogak</div>
+        <div class="byline-role">Data Analyst · AI &amp; Cybersecurity Researcher</div>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">700+</div>
+        <div class="stat-label">MITRE Techniques</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">7</div>
+        <div class="stat-label">Kill Chain Stages</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Real-time Alerts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Article ───────────────────────────────────────── -->
+<div class="article-wrap">
+
+  <!-- Main prose -->
+  <main class="prose">
+
+    <!-- 01 — The Problem -->
+    <article class="section" id="problem">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">The Problem With Cybersecurity Today</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p class="drop-cap">Every day, thousands of organisations run vulnerability scanners and receive reports that tell them <em>what</em> is broken — but never <em>how an adversary would actually exploit it</em>, or <em>where in the attack lifecycle they currently stand</em>. The tools are technical. The output is raw. The strategic context is missing entirely.</p>
+
+      <p>Security teams are drowning in findings they cannot prioritise. Junior analysts lack the expertise to contextualise a port scan against an ongoing campaign. Executives cannot understand a CVSS score of 9.8 without knowing what that means for their specific infrastructure. Meanwhile, attackers move faster than ever — structured, methodical, following well-documented playbooks that the defenders have never seen.</p>
+
+      <p>This is the gap that <strong>Bernard Ogak</strong>, a Nairobi-based data analyst and cybersecurity researcher, set out to close. The result is <strong>RedLens Pro V1.0</strong> — a platform that doesn't just find vulnerabilities, but tells you exactly where they sit in the adversarial kill chain, which MITRE ATT&CK technique they represent, and what you should do about it.</p>
+
+      <div class="pull-quote">
+        <p>"Most tools list what's broken. RedLens tells you how an attacker thinks about it — which is the only framing that actually leads to better defence."</p>
+        <cite>— Bernard Ogak, Creator of RedLens Pro</cite>
+      </div>
+    </article>
+
+    <!-- 02 — What is RedLens -->
+    <article class="section" id="what">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">What is RedLens Pro?</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>RedLens Pro is a full-stack, AI-powered cybersecurity SaaS platform that combines automated threat classification, real-time SOC monitoring, and strategic attack mapping in a single unified system. It is built for security teams, penetration testers, and organisations who need enterprise-grade threat intelligence without the enterprise-grade price tag.</p>
+
+      <p>At its core, RedLens does three things that traditional scanners do not: it classifies every security finding using natural language AI, it maps the finding to both the <strong>MITRE ATT&CK framework</strong> and the <strong>Cyber Kill Chain</strong> simultaneously, and it surfaces the result in a live SOC dashboard accessible to analysts and executives alike.</p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <span class="feature-icon">🧠</span>
+          <div class="feature-title">AI Threat Classifier</div>
+          <p class="feature-desc">Sentence-transformer embeddings map any free-text finding to the closest MITRE ATT&CK technique with confidence scoring.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🛡️</span>
+          <div class="feature-title">MITRE ATT&CK Sync</div>
+          <p class="feature-desc">Live integration with the official MITRE CTI dataset — over 700 techniques, auto-cached and always current.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">⚔️</span>
+          <div class="feature-title">Kill Chain Alignment</div>
+          <p class="feature-desc">Every finding is placed on the Lockheed Martin Cyber Kill Chain, from Reconnaissance to Actions on Objectives.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📡</span>
+          <div class="feature-title">Real-Time SOC Dashboard</div>
+          <p class="feature-desc">WebSocket-powered live alerts, severity charts, kill chain coverage bars, and a weekly findings timeline.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🚨</span>
+          <div class="feature-title">Anomaly Detection</div>
+          <p class="feature-desc">IsolationForest ML model identifies abnormal behaviour in logs and metrics — brute force, exfiltration, traffic spikes.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🏢</span>
+          <div class="feature-title">Multi-Tenant SaaS</div>
+          <p class="feature-desc">Isolated data per organisation with role-based access control — admin, analyst, and viewer roles built in.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔐</span>
+          <div class="feature-title">JWT Authentication</div>
+          <p class="feature-desc">Secure login system with access tokens, refresh tokens, bcrypt password hashing, and per-route protection.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🐳</span>
+          <div class="feature-title">Docker Ready</div>
+          <p class="feature-desc">One command spins up the full stack — Flask backend, React frontend, PostgreSQL, and Nginx reverse proxy.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 03 — The Technology -->
+    <article class="section" id="tech">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="section-title">The Technology Behind It</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>RedLens Pro is built on a modern, production-grade microservices architecture. Each layer of the stack is containerised, independently scalable, and designed for deployment on any cloud provider or on-premise environment.</p>
+
+      <div class="arch-diagram">
+        <div class="layer-title">Presentation Layer</div>
+        <div style="margin-bottom:14px;">
+          <span class="box red">React Dashboard</span>
+          <span class="arrow">──</span>
+          <span class="box">Recharts</span>
+          <span class="arrow">+</span>
+          <span class="box">Socket.io Client</span>
+          <span class="arrow">+</span>
+          <span class="box">Axios + JWT</span>
+        </div>
+
+        <div class="layer-title">API Gateway</div>
+        <div style="margin-bottom:14px;">
+          <span class="box red">Flask REST API</span>
+          <span class="arrow">──</span>
+          <span class="box">Flask-JWT-Extended</span>
+          <span class="arrow">+</span>
+          <span class="box">Flask-SocketIO</span>
+          <span class="arrow">+</span>
+          <span class="box">Flask-CORS</span>
+        </div>
+
+        <div class="layer-title">Intelligence Layer</div>
+        <div style="margin-bottom:14px;">
+          <span class="box red">AI Classifier</span>
+          <span class="arrow">──</span>
+          <span class="box">sentence-transformers</span>
+          <span class="arrow">+</span>
+          <span class="box">MITRE CTI Sync</span>
+          <span class="arrow">+</span>
+          <span class="box">IsolationForest</span>
+        </div>
+
+        <div class="layer-title">Data Layer</div>
+        <div style="margin-bottom:14px;">
+          <span class="box red">PostgreSQL 15</span>
+          <span class="arrow">──</span>
+          <span class="box">SQLAlchemy ORM</span>
+          <span class="arrow">+</span>
+          <span class="box">Multi-tenant models</span>
+        </div>
+
+        <div class="layer-title">Infrastructure</div>
+        <div>
+          <span class="box red">Docker Compose</span>
+          <span class="arrow">──</span>
+          <span class="box">Nginx proxy</span>
+          <span class="arrow">+</span>
+          <span class="box">Gunicorn WSGI</span>
+          <span class="arrow">+</span>
+          <span class="box">AWS / Azure ready</span>
+        </div>
+      </div>
+
+      <h3 style="font-family:'Playfair Display',serif; font-size:22px; color:var(--bright); margin:36px 0 16px; font-weight:700;">The AI Classification Engine</h3>
+
+      <p>The most technically sophisticated component of RedLens Pro is its AI threat classifier. Unlike rule-based systems that rely on keyword dictionaries, RedLens uses <strong>sentence-transformer embeddings</strong> — the same technology behind modern semantic search — to understand the <em>meaning</em> of a finding, not just its keywords.</p>
+
+      <p>When a user submits "open RDP port with weak credentials detected," the classifier encodes the sentence into a 384-dimensional vector and computes cosine similarity against pre-encoded embeddings for all 700+ MITRE ATT&CK technique names. The closest match is returned along with a confidence score.</p>
+
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot r"></div>
+          <div class="terminal-dot y"></div>
+          <div class="terminal-dot g"></div>
+          <span class="terminal-title">redlens — AI Classifier Output</span>
+        </div>
+        <div class="terminal-body">
+<span class="out">POST /api/findings/</span>
+<span class="out">→ Input: "open RDP port 3389 with weak credentials on prod server"</span>
+<br>
+<span class="cmd">Encoding finding vector...</span>
+<span class="cmd">Computing cosine similarity against 743 techniques...</span>
+<span class="cmd">Best match found (confidence: 0.91)</span>
+<br>
+<span class="hi">technique_id    </span>  <span>T1021.001</span>
+<span class="hi">technique_name  </span>  <span>Remote Desktop Protocol</span>
+<span class="hi">tactic          </span>  <span>Lateral Movement</span>
+<span class="hi">kill_chain      </span>  <span>Exploitation</span>
+<span class="hi">severity        </span>  <span class="warn">High</span>
+<span class="hi">confidence      </span>  <span>91%</span>
+<br>
+<span class="cmd">✓ Emitting live alert via WebSocket...</span>
+<span class="cmd">✓ Persisted to PostgreSQL findings table</span>
+        </div>
+      </div>
+
+      <p>Critically, the classifier degrades gracefully. On systems without the sentence-transformers library installed, it automatically falls back to a sophisticated keyword-overlap algorithm — ensuring the platform remains functional even in resource-constrained environments.</p>
+
+      <h3 style="font-family:'Playfair Display',serif; font-size:22px; color:var(--bright); margin:36px 0 16px; font-weight:700;">The Dual-Framework Mapping</h3>
+
+      <p>What truly distinguishes RedLens from conventional scanners is its dual-framework output. Every finding is simultaneously mapped to both the <strong>MITRE ATT&CK</strong> framework (tactical detail) and the <strong>Cyber Kill Chain</strong> (strategic stage). This gives analysts the granular technique ID they need for detection engineering while giving leadership the narrative context of where an attack stands.</p>
+
+      <table class="mitre-table">
+        <thead>
+          <tr>
+            <th>Kill Chain Stage</th>
+            <th>MITRE Tactic</th>
+            <th>Example Technique</th>
+            <th>Severity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Reconnaissance</td>
+            <td>Discovery</td>
+            <td>T1046 — Network Scanning</td>
+            <td><span class="badge badge-yellow">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Delivery</td>
+            <td>Initial Access</td>
+            <td>T1566 — Phishing</td>
+            <td><span class="badge badge-orange">High</span></td>
+          </tr>
+          <tr>
+            <td>Exploitation</td>
+            <td>Initial Access</td>
+            <td>T1190 — Exploit Public App</td>
+            <td><span class="badge badge-red">Critical</span></td>
+          </tr>
+          <tr>
+            <td>Installation</td>
+            <td>Persistence</td>
+            <td>T1547 — Registry Run Keys</td>
+            <td><span class="badge badge-orange">High</span></td>
+          </tr>
+          <tr>
+            <td>Command &amp; Control</td>
+            <td>Command &amp; Control</td>
+            <td>T1071 — Web Protocols</td>
+            <td><span class="badge badge-red">Critical</span></td>
+          </tr>
+          <tr>
+            <td>Actions on Objectives</td>
+            <td>Exfiltration</td>
+            <td>T1041 — Exfil Over C2</td>
+            <td><span class="badge badge-red">Critical</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+
+    <!-- 04 — The Developer -->
+    <article class="section" id="developer">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="section-title">The Developer</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <div class="dev-profile">
+        <div class="dev-avatar">B</div>
+        <div>
+          <div class="dev-name">Bernard Ogak</div>
+          <div class="dev-title">// Data Analyst · AI &amp; Cybersecurity Researcher · Full-Stack Developer</div>
+          <p class="dev-bio">Bernard Ogak is a Nairobi-based technologist operating at the intersection of data science, artificial intelligence, and cybersecurity. With a background spanning data analysis and security research, he builds tools designed to close the gap between raw vulnerability data and actionable intelligence — making enterprise-grade security accessible to organisations of every size.</p>
+          <p class="dev-bio">RedLens Pro is the culmination of research into how AI can be applied not just to detect threats, but to explain them in the language of the adversary — using established frameworks like MITRE ATT&CK to give defenders the same structured thinking that sophisticated attackers already employ.</p>
+          <div class="dev-tags">
+            <span class="dev-tag">Python</span>
+            <span class="dev-tag">React</span>
+            <span class="dev-tag">Flask</span>
+            <span class="dev-tag">NLP / ML</span>
+            <span class="dev-tag">MITRE ATT&CK</span>
+            <span class="dev-tag">Penetration Testing</span>
+            <span class="dev-tag">Data Analysis</span>
+            <span class="dev-tag">Docker / AWS</span>
+            <span class="dev-tag">PostgreSQL</span>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+            <a href="https://www.linkedin.com/in/bernard-ogak-2b9175379/" target="_blank"
+              style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);border-radius:3px;color:var(--red);font-size:12px;text-decoration:none;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;">
+              LinkedIn →
+            </a>
+            <a href="https://github.com/ogakbernard-dev-ops" target="_blank"
+              style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:3px;color:#94a3b8;font-size:12px;text-decoration:none;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;">
+              GitHub →
+            </a>
+            <a href="https://x.com/BernardOgak" target="_blank"
+              style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:3px;color:#94a3b8;font-size:12px;text-decoration:none;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;">
+              𝕏 Twitter →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p>What makes Ogak's approach distinctive is his insistence on <em>context over volume</em>. "Any scanner can output 300 findings," he explains. "What matters is whether your team understands which of those 300 is the one an attacker would chain to gain domain admin access. That's the question RedLens is built to answer."</p>
+
+      <p>The platform is also a deeply personal project. Working with small and medium enterprises across East Africa, Ogak observed repeatedly that organisations lacked not security tools, but the expertise to interpret them. RedLens Pro is his answer to that gap — a system designed to encode expert reasoning directly into the software, so that organisations without a dedicated red team can still operate with red team clarity.</p>
+    </article>
+
+    <!-- 05 — Market & Opportunity -->
+    <article class="section" id="market">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2 class="section-title">The Market Opportunity</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>The global cybersecurity market is projected to exceed $300 billion by 2027. Yet the tools commanding that spend are overwhelmingly designed for large enterprises with dedicated SOC teams, substantial budgets, and experienced practitioners to interpret results. Small and medium-sized organisations — the vast majority of businesses worldwide — are left with a stark choice: overpay for enterprise tools their teams cannot effectively use, or underinvest and remain exposed.</p>
+
+      <p>RedLens Pro targets a segment that is both underserved and rapidly growing: <strong>security-conscious SMEs</strong> in emerging markets, particularly across East and Sub-Saharan Africa, where digital infrastructure is expanding faster than local security expertise. Kenya alone has seen a dramatic increase in cyber incidents against businesses, government agencies, and financial institutions — with limited capacity to respond effectively.</p>
+
+      <div class="highlight-box">
+        <div class="highlight-box-title">Why East Africa is the Perfect Launch Market</div>
+        <p>Kenya's tech sector — centred in Nairobi's Silicon Savannah — has produced some of Africa's most ambitious fintech, e-commerce, and healthtech platforms. These organisations handle sensitive data, process payments, and serve millions of users. They need security intelligence, but not the six-figure contracts of enterprise vendors. RedLens Pro fills that space precisely.</p>
+      </div>
+
+      <p>Beyond geography, RedLens also targets the global freelance and consulting market: independent penetration testers and security consultants who need a professional, structured tool to deliver client-facing reports that go beyond raw vulnerability lists. The dual Kill Chain + MITRE mapping transforms any engagement output into a narrative that clients actually understand and act upon.</p>
+    </article>
+
+    <!-- 06 — How It Works — Live Demo -->
+    <article class="section" id="demo">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2 class="section-title">RedLens in Action</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>A penetration tester completes a web application assessment and begins submitting findings into RedLens Pro. Within seconds of each submission, the system classifies the finding, maps it to the adversarial framework, assigns a severity, and broadcasts a live alert to everyone monitoring the dashboard. Here is what that pipeline looks like end to end:</p>
+
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot r"></div>
+          <div class="terminal-dot y"></div>
+          <div class="terminal-dot g"></div>
+          <span class="terminal-title">redlens — Live Classification Pipeline</span>
+        </div>
+        <div class="terminal-body">
+<span class="out"># Analyst submits finding from Nikto scan output</span>
+<span class="cmd">$ curl -X POST /api/findings/ -d '{"raw":"SQL injection on /api/users?id= parameter","source":"nikto"}'</span>
+<br>
+<span class="out">→ AI Classifier: encoding input...</span>
+<span class="out">→ MITRE match: T1190 Exploit Public-Facing Application (conf: 0.94)</span>
+<span class="out">→ Tactic: Initial Access</span>
+<span class="out">→ Kill Chain: Exploitation</span>
+<span class="out">→ CVSS heuristic: 9.5 → Critical</span>
+<span class="out">→ Persisting to PostgreSQL...</span>
+<span class="cmd">→ WebSocket broadcast: new_finding event emitted</span>
+<br>
+<span class="hi">{</span>
+<span class="hi">  "id": 47,</span>
+<span class="hi">  "technique_id": "T1190",</span>
+<span class="hi">  "technique_name": "Exploit Public-Facing Application",</span>
+<span class="hi">  "tactic": "Initial Access",</span>
+<span class="hi">  "kill_chain_stage": "Exploitation",</span>
+<span class="hi">  "severity": "Critical",</span>
+<span class="hi">  "confidence": 0.94,</span>
+<span class="hi">  "status": "open"</span>
+<span class="hi">}</span>
+<br>
+<span class="warn">⚡ Dashboard alert fired — analysts notified in real time</span>
+        </div>
+      </div>
+
+      <p>The dashboard simultaneously updates three visualisations: the severity pie chart gains a Critical slice, the Kill Chain bar chart increments the Exploitation column, and the weekly timeline plots the new data point. The finding appears at the top of the findings table with status controls allowing the analyst to move it from <strong>open</strong> → <strong>investigating</strong> → <strong>resolved</strong> as remediation progresses.</p>
+
+      <p>The anomaly detector runs in parallel, analysing the numerical features of incoming log data. If a burst of failed login attempts arrives alongside the finding, IsolationForest flags the pattern as anomalous — and the dashboard surfaces a dedicated alert, giving the analyst a complete picture: a web vulnerability being actively probed.</p>
+    </article>
+
+    <!-- 07 — Roadmap -->
+    <article class="section" id="roadmap">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2 class="section-title">Roadmap &amp; What's Next</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>Version 1.0 is the foundation. Ogak has an ambitious roadmap for subsequent releases, each targeting a specific gap in the current security tooling landscape.</p>
+
+      <ul class="timeline">
+        <li class="timeline-item">
+          <div class="timeline-phase">V1.0 — Now</div>
+          <div class="timeline-dot-col">
+            <div class="timeline-dot done"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-title">Core Platform Launch</div>
+            <p class="timeline-desc">AI classifier, MITRE ATT&CK sync, Kill Chain mapping, SOC dashboard, JWT auth, multi-tenant architecture, Docker deployment, anomaly detection.</p>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-phase">V1.1 — Q3 2025</div>
+          <div class="timeline-dot-col">
+            <div class="timeline-dot soon"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-title">PDF Report Generator &amp; CVSS Engine</div>
+            <p class="timeline-desc">Auto-generate professional PDF pentest reports with executive summary, MITRE ATT&CK matrix coverage, full CVSS v3.1 scoring, and remediation recommendations.</p>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-phase">V1.2 — Q4 2025</div>
+          <div class="timeline-dot-col">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-title">Scanner Tool Auto-Import</div>
+            <p class="timeline-desc">Direct integration with Nmap, Nikto, SQLMap, Gobuster, and OWASP ZAP. Scan outputs are automatically parsed and classified without manual copy-paste.</p>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-phase">V2.0 — 2026</div>
+          <div class="timeline-dot-col">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-title">Full SIEM Pipeline &amp; Log Ingestion</div>
+            <p class="timeline-desc">Syslog ingestion, JSON log streaming, custom detection rules engine, alert escalation workflows, Slack and email notifications — RedLens becomes a lightweight SIEM.</p>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-phase">V2.1 — 2026</div>
+          <div class="timeline-dot-col">
+            <div class="timeline-dot"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-title">MITRE ATT&CK Navigator Export</div>
+            <p class="timeline-desc">One-click export of coverage maps to the official MITRE ATT&CK Navigator — showing exactly which techniques an organisation can and cannot detect.</p>
+          </div>
+        </li>
+        <li class="timeline-item">
+          <div class="timeline-phase">V3.0 — TBD</div>
+          <div class="timeline-dot-col">
+            <div class="timeline-dot"></div>
+          </div>
+          <div class="timeline-content">
+            <div class="timeline-title">AI-Driven Threat Hunting Agent</div>
+            <p class="timeline-desc">Autonomous agent that correlates findings across tenants, identifies campaign patterns, and proactively suggests detection rules — the platform becomes predictive, not just reactive.</p>
+          </div>
+        </li>
+      </ul>
+    </article>
+
+    <!-- 08 — Sustainability Model -->
+    <article class="section" id="pricing">
+      <div class="section-header">
+        <span class="section-num">08</span>
+        <h2 class="section-title">Sustainability Model</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <div class="opensource-banner">
+        <div class="opensource-icon">🔓</div>
+        <div>
+          <div class="opensource-title">Open Core — The Best of Both Worlds</div>
+          <p class="opensource-desc">The core platform is MIT-licensed and free to self-host forever — no paywalls, no feature locks, every line of code on GitHub. But serious tools need sustainable funding. RedLens follows the open core model used by GitLab, Metasploit Pro, and Elasticsearch: community trust is built on the open foundation; the commercial layer funds continued development without compromising the mission.</p>
+        </div>
+      </div>
+
+      <p>Right now, the priority is adoption, community, and trust. Revenue follows once the platform is real in people's workflows. The tiers below reflect where RedLens is heading — not gates that exist today, but a transparent roadmap of how the project sustains itself long-term.</p>
+
+      <!-- Tier row 1: Free + Cloud -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:36px 0 16px;">
+
+        <div class="donation-card featured" style="text-align:left; padding:28px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+            <span style="font-size:24px;">🔓</span>
+            <div>
+              <div class="donation-tier" style="margin-bottom:2px;">Community</div>
+              <div style="font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--bright); line-height:1;">Free <span style="font-size:13px; font-weight:400; color:var(--muted); font-family:'JetBrains Mono',monospace;">· self-hosted · forever</span></div>
+            </div>
+          </div>
+          <p class="donation-perk">Full platform — no feature limits</p>
+          <p class="donation-perk">MIT licensed — fork, modify, redistribute</p>
+          <p class="donation-perk">All source code on GitHub</p>
+          <p class="donation-perk">MITRE ATT&CK sync included</p>
+          <p class="donation-perk">AI classifier + SOC dashboard</p>
+          <p class="donation-perk">Community support via GitHub Issues</p>
+          <div style="margin-top:18px; padding:10px 14px; background:rgba(13,148,136,0.08); border:1px solid rgba(13,148,136,0.2); border-radius:3px; font-size:12px; color:#5eead4; font-family:'JetBrains Mono',monospace;">
+            ✓ Always free. No strings attached.
+          </div>
+        </div>
+
+        <div class="donation-card" style="text-align:left; padding:28px; border-color:rgba(59,130,246,0.25); background:linear-gradient(160deg, rgba(59,130,246,0.05), var(--card));">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+            <span style="font-size:24px;">☁️</span>
+            <div>
+              <div class="donation-tier" style="margin-bottom:2px; color:#3b82f6;">Cloud Hosted</div>
+              <div style="font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--bright); line-height:1;">Coming Soon <span style="font-size:13px; font-weight:400; color:var(--muted); font-family:'JetBrains Mono',monospace;">· optional</span></div>
+            </div>
+          </div>
+          <p class="donation-perk">No server setup required</p>
+          <p class="donation-perk">Managed PostgreSQL + backups</p>
+          <p class="donation-perk">Auto MITRE ATT&CK updates</p>
+          <p class="donation-perk">SSL, domain, and uptime handled</p>
+          <p class="donation-perk">Multi-user org management</p>
+          <p class="donation-perk">Same open source code — just hosted</p>
+          <div style="margin-top:18px; padding:10px 14px; background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2); border-radius:3px; font-size:12px; color:#93c5fd; font-family:'JetBrains Mono',monospace;">
+            For teams who want RedLens without the ops.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tier row 2: Support + Consulting -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:40px;">
+
+        <div class="donation-card" style="text-align:left; padding:28px; border-color:rgba(245,158,11,0.2); background:linear-gradient(160deg, rgba(245,158,11,0.04), var(--card));">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+            <span style="font-size:24px;">🤝</span>
+            <div>
+              <div class="donation-tier" style="margin-bottom:2px; color:#d97706;">Support Contracts</div>
+              <div style="font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--bright); line-height:1;">Enterprise <span style="font-size:13px; font-weight:400; color:var(--muted); font-family:'JetBrains Mono',monospace;">· SLA-backed</span></div>
+            </div>
+          </div>
+          <p class="donation-perk">Dedicated response SLA</p>
+          <p class="donation-perk">Priority bug fixes and patches</p>
+          <p class="donation-perk">Private deployment assistance</p>
+          <p class="donation-perk">Custom integration guidance</p>
+          <p class="donation-perk">Quarterly roadmap input sessions</p>
+          <p class="donation-perk">Named support contact</p>
+          <div style="margin-top:18px; padding:10px 14px; background:rgba(245,158,11,0.07); border:1px solid rgba(245,158,11,0.2); border-radius:3px; font-size:12px; color:#fde68a; font-family:'JetBrains Mono',monospace;">
+            For organisations that need guaranteed uptime.
+          </div>
+        </div>
+
+        <div class="donation-card" style="text-align:left; padding:28px; border-color:rgba(220,38,38,0.2); background:linear-gradient(160deg, rgba(220,38,38,0.05), var(--card));">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+            <span style="font-size:24px;">🧠</span>
+            <div>
+              <div class="donation-tier" style="margin-bottom:2px;">Consulting</div>
+              <div style="font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--bright); line-height:1;">Advisory <span style="font-size:13px; font-weight:400; color:var(--muted); font-family:'JetBrains Mono',monospace;">· bespoke</span></div>
+            </div>
+          </div>
+          <p class="donation-perk">Threat modelling engagements</p>
+          <p class="donation-perk">MITRE ATT&CK coverage mapping</p>
+          <p class="donation-perk">RedLens custom deployment</p>
+          <p class="donation-perk">Security posture assessments</p>
+          <p class="donation-perk">Team training on the platform</p>
+          <p class="donation-perk">AI + data analysis for security</p>
+          <div style="margin-top:18px; padding:10px 14px; background:rgba(220,38,38,0.07); border:1px solid rgba(220,38,38,0.2); border-radius:3px; font-size:12px; color:#fca5a5; font-family:'JetBrains Mono',monospace;">
+            Bernard's expertise is itself a product.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Community donations -->
+      <div style="border-top:1px solid var(--border); padding-top:36px;">
+        <p style="font-size:14px; color:var(--subtle); margin-bottom:24px;">
+          <strong style="color:var(--bright);">Community contributions</strong> — If you're an individual researcher, student, or hobbyist who just wants to say thank you, voluntary donations help cover infrastructure and keep the lights on. No perks, no unlocks — the software stays open either way.
+        </p>
+
+        <div class="donation-grid">
+          <div class="donation-card">
+            <span class="donation-emoji">☕</span>
+            <div class="donation-tier">Supporter</div>
+            <div class="donation-amount">$5</div>
+            <div class="donation-period">one-time</div>
+            <p class="donation-perk">Buy Bernard a coffee</p>
+            <p class="donation-perk">Name in contributors list</p>
+            <p class="donation-perk">Warm fuzzy feeling</p>
+          </div>
+          <div class="donation-card featured">
+            <span class="donation-emoji">🛡️</span>
+            <div class="donation-tier">Defender</div>
+            <div class="donation-amount">$20</div>
+            <div class="donation-period">one-time</div>
+            <p class="donation-perk">Covers one month of infra</p>
+            <p class="donation-perk">Name in contributors list</p>
+            <p class="donation-perk">Priority issue response</p>
+          </div>
+          <div class="donation-card">
+            <span class="donation-emoji">⚔️</span>
+            <div class="donation-tier">Red Teamer</div>
+            <div class="donation-amount">$50</div>
+            <div class="donation-period">one-time</div>
+            <p class="donation-perk">Funds a new feature</p>
+            <p class="donation-perk">Feature request priority</p>
+            <p class="donation-perk">Shoutout in release notes</p>
+          </div>
+          <div class="donation-card">
+            <span class="donation-emoji">🔴</span>
+            <div class="donation-tier">Patron</div>
+            <div class="donation-amount">$100</div>
+            <div class="donation-period">one-time</div>
+            <p class="donation-perk">Sustains a full release</p>
+            <p class="donation-perk">Direct input on roadmap</p>
+            <p class="donation-perk">Listed as project patron</p>
+          </div>
+        </div>
+
+        <p style="text-align:center; font-size:13px; color:var(--muted); margin-top:16px;">
+          Donations via <a href="https://github.com/ogakbernard-dev-ops" target="_blank" style="color:var(--red); text-decoration:none;">GitHub Sponsors</a> · Enterprise enquiries via
+          <a href="https://www.linkedin.com/in/bernard-ogak-2b9175379/" target="_blank" style="color:var(--red); text-decoration:none;">LinkedIn</a> or
+          <a href="https://x.com/BernardOgak" target="_blank" style="color:var(--red); text-decoration:none;">𝕏 Twitter</a>
+        </p>
+      </div>
+
+    </article>
+
+    <!-- 09 — Technical Specs -->
+    <article class="section" id="specs">
+      <div class="section-header">
+        <span class="section-num">09</span>
+        <h2 class="section-title">Technical Specifications</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>RedLens Pro V1.0 is designed for cross-platform deployment and long-term maintainability. Every dependency is chosen for stability, community support, and production-readiness.</p>
+
+      <table class="mitre-table">
+        <thead>
+          <tr><th>Component</th><th>Technology</th><th>Version</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Backend Framework</td><td>Flask</td><td><span class="badge badge-teal">3.0.3</span></td></tr>
+          <tr><td>Database</td><td>PostgreSQL + SQLAlchemy</td><td><span class="badge badge-teal">15 / 2.0</span></td></tr>
+          <tr><td>Authentication</td><td>Flask-JWT-Extended</td><td><span class="badge badge-teal">4.6.0</span></td></tr>
+          <tr><td>Real-time</td><td>Flask-SocketIO</td><td><span class="badge badge-teal">5.3.6</span></td></tr>
+          <tr><td>AI Classifier</td><td>sentence-transformers (all-MiniLM-L6-v2)</td><td><span class="badge badge-blue">3.0.1</span></td></tr>
+          <tr><td>Anomaly Detection</td><td>scikit-learn IsolationForest</td><td><span class="badge badge-blue">1.5.0</span></td></tr>
+          <tr><td>Frontend Framework</td><td>React</td><td><span class="badge badge-teal">18.3</span></td></tr>
+          <tr><td>Charts</td><td>Recharts</td><td><span class="badge badge-teal">2.12</span></td></tr>
+          <tr><td>Containerisation</td><td>Docker + Docker Compose</td><td><span class="badge badge-blue">Latest</span></td></tr>
+          <tr><td>Reverse Proxy</td><td>Nginx</td><td><span class="badge badge-blue">Alpine</span></td></tr>
+          <tr><td>WSGI Server</td><td>Gunicorn + Eventlet</td><td><span class="badge badge-teal">22.0</span></td></tr>
+          <tr><td>Billing</td><td>Stripe SDK</td><td><span class="badge badge-blue">10.5</span></td></tr>
+          <tr><td>MITRE Data Source</td><td>MITRE CTI GitHub (STIX)</td><td><span class="badge badge-red">Live Sync</span></td></tr>
+          <tr><td>Platforms Supported</td><td>Windows, macOS, Linux, AWS, Azure</td><td><span class="badge badge-teal">All</span></td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <!-- 10 — Significance -->
+    <article class="section" id="significance">
+      <div class="section-header">
+        <span class="section-num">10</span>
+        <h2 class="section-title">Why This Matters</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>RedLens Pro is more than a product release. It represents a shift in how AI is being applied to cybersecurity — not as a novelty, but as a practical bridge between raw technical data and the strategic understanding needed to act on it. The combination of NLP-based threat classification with established adversarial frameworks is an approach that, until now, has largely been reserved for the most sophisticated security operations teams in the world.</p>
+
+      <p>By making that capability accessible through an open architecture, a permissive MIT license, and a cross-platform deployment path that works out of the box, Ogak has built something rare: a security tool that is simultaneously technically rigorous and genuinely usable by organisations that don't have a team of PhDs running their SOC.</p>
+
+      <div class="pull-quote">
+        <p>"The future of cybersecurity isn't more alerts. It's fewer, smarter ones — with the context to act immediately. That's the one thing RedLens was built to deliver."</p>
+        <cite>— Bernard Ogak, Creator of RedLens Pro</cite>
+      </div>
+
+      <p>For the broader ecosystem, RedLens Pro also sets a precedent for what independent security tooling can look like when built with modern AI capabilities from the ground up — not bolted on as a feature, but woven into the core classification logic that drives everything else. As the MITRE ATT&CK framework continues to grow as the industry standard for threat modelling, tools that speak its language natively will become increasingly central to how organisations understand and communicate their security posture.</p>
+
+      <p>Version 1.0 is the beginning. But as a foundation, it is a remarkably complete one.</p>
+    </article>
+
+    <!-- 11 — Glossary -->
+    <article class="section" id="glossary">
+      <div class="section-header">
+        <span class="section-num">11</span>
+        <h2 class="section-title">Glossary of Technical Terms</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <p>RedLens Pro draws on concepts from cybersecurity, machine learning, and software engineering. This reference explains every technical term used in the article in plain language.</p>
+
+      <div class="glossary-grid">
+
+        <div class="gloss-letter">A</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Anomaly Detection</div>
+          <div class="gloss-body">A machine learning technique that learns what "normal" looks like in data — such as typical login rates or network traffic volumes — and flags anything that deviates significantly from that baseline as suspicious. RedLens uses the IsolationForest algorithm for this.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">API (Application Programming Interface)</div>
+          <div class="gloss-body">A defined set of rules that lets one software system talk to another. RedLens exposes a REST API so external tools like Nmap or custom scripts can submit findings and retrieve results programmatically, without using the dashboard UI.</div>
+        </div>
+
+        <div class="gloss-letter">C</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Cosine Similarity</div>
+          <div class="gloss-body">A mathematical measure of how similar two vectors are, based on the angle between them rather than their magnitude. RedLens uses cosine similarity to compare the embedding of a submitted finding against the embeddings of all MITRE ATT&CK technique names, returning the closest match.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">CVSS (Common Vulnerability Scoring System)</div>
+          <div class="gloss-body">An open industry standard for rating the severity of security vulnerabilities on a scale of 0.0 to 10.0. Scores map to labels: 0.1–3.9 (Low), 4.0–6.9 (Medium), 7.0–8.9 (High), 9.0–10.0 (Critical). RedLens accepts CVSS scores and uses them to assign severity labels to findings.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Cyber Kill Chain</div>
+          <div class="gloss-body">A framework developed by Lockheed Martin that describes the seven stages of a cyberattack: Reconnaissance, Weaponization, Delivery, Exploitation, Installation, Command &amp; Control, and Actions on Objectives. RedLens maps every finding to one of these stages to give defenders a strategic view of where an attacker stands.</div>
+        </div>
+
+        <div class="gloss-letter">D</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Docker</div>
+          <div class="gloss-body">A platform that packages software into self-contained units called containers. Each container includes everything the application needs to run — code, runtime, libraries — making it portable across any operating system. RedLens ships as a Docker Compose stack so the entire platform starts with a single command on any machine.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Docker Compose</div>
+          <div class="gloss-body">A tool for defining and running multi-container Docker applications. RedLens uses a docker-compose.yml file to orchestrate four services simultaneously: the Flask backend, the React frontend, the PostgreSQL database, and the Nginx reverse proxy.</div>
+        </div>
+
+        <div class="gloss-letter">E</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Embedding / Vector Embedding</div>
+          <div class="gloss-body">A numerical representation of text as a list of decimal numbers (a vector) that captures the semantic meaning of the text. Similar meanings produce similar vectors. The sentence-transformers model in RedLens converts both the submitted finding and every MITRE technique name into embeddings, then finds the closest match.</div>
+        </div>
+
+        <div class="gloss-letter">F</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Flask</div>
+          <div class="gloss-body">A lightweight Python web framework used to build the RedLens backend API. Flask handles incoming HTTP requests, applies authentication, calls the AI classifier, stores results in the database, and sends real-time events via WebSocket.</div>
+        </div>
+
+        <div class="gloss-letter">G</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Gunicorn</div>
+          <div class="gloss-body">A production-grade WSGI (Web Server Gateway Interface) server for Python applications. In production deployments of RedLens, Gunicorn sits between Nginx and the Flask app, managing multiple worker processes to handle concurrent requests efficiently.</div>
+        </div>
+
+        <div class="gloss-letter">I</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">IsolationForest</div>
+          <div class="gloss-body">A machine learning algorithm from scikit-learn designed specifically for anomaly detection. It isolates anomalies by randomly partitioning data — anomalous data points require fewer partitions to isolate because they are statistically rare and different. RedLens uses it to flag unusual patterns in log metrics like failed login counts or traffic spikes.</div>
+        </div>
+
+        <div class="gloss-letter">J</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">JWT (JSON Web Token)</div>
+          <div class="gloss-body">A compact, self-contained token used to securely transmit authentication information between a client and a server. When a user logs into RedLens, they receive a JWT that must be included in the header of every subsequent API request. The server verifies the token without needing to query the database each time.</div>
+        </div>
+
+        <div class="gloss-letter">K</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Kill Chain</div>
+          <div class="gloss-body">See Cyber Kill Chain.</div>
+        </div>
+
+        <div class="gloss-letter">M</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">MITRE ATT&CK</div>
+          <div class="gloss-body">A globally recognised knowledge base of adversary tactics and techniques based on real-world observations. Maintained by the MITRE Corporation, it is structured as a matrix of Tactics (high-level goals like Initial Access or Privilege Escalation) containing Techniques (specific methods like Phishing or SQL Injection) and Sub-techniques (granular variants). It is the de facto standard language of the security industry for describing how attacks happen.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">MIT License</div>
+          <div class="gloss-body">One of the most permissive open source software licences. It allows anyone to use, copy, modify, merge, publish, distribute, and sell software with almost no restrictions, as long as the original licence notice is included. RedLens Pro is released under the MIT License.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Multi-tenant</div>
+          <div class="gloss-body">An architecture where a single application instance serves multiple separate organisations (tenants), with each tenant's data fully isolated from the others. RedLens implements multi-tenancy so that one deployment can serve multiple security teams simultaneously, each seeing only their own findings.</div>
+        </div>
+
+        <div class="gloss-letter">N</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Nginx</div>
+          <div class="gloss-body">A high-performance web server and reverse proxy. In the RedLens stack, Nginx sits in front of all services: it routes browser requests to the React frontend, API requests to the Flask backend, and WebSocket connections to the real-time engine — all through a single entry point on port 80 or 443.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">NLP (Natural Language Processing)</div>
+          <div class="gloss-body">A field of AI concerned with enabling computers to understand and process human language. RedLens uses NLP — specifically semantic sentence embeddings — to interpret free-text vulnerability descriptions and match them to MITRE ATT&CK techniques without relying on predefined keywords.</div>
+        </div>
+
+        <div class="gloss-letter">O</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Open Core</div>
+          <div class="gloss-body">A business model where the core software is free and open source, but a commercial layer — such as a hosted cloud version, support contracts, or enterprise features — generates revenue. Used by GitLab, Elasticsearch, and Metasploit Pro. RedLens follows this model.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Open Source</div>
+          <div class="gloss-body">Software whose source code is publicly available for anyone to read, use, modify, and distribute. Open source fosters transparency, community contributions, and trust — especially important in security tooling, where users need to verify that the tool does what it claims.</div>
+        </div>
+
+        <div class="gloss-letter">P</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Penetration Testing (Pentest)</div>
+          <div class="gloss-body">An authorised simulated cyberattack on a system, network, or application to identify security vulnerabilities before real attackers can exploit them. RedLens is designed to assist penetration testers by automatically classifying and contextualising their findings within established attack frameworks.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">PostgreSQL</div>
+          <div class="gloss-body">A powerful open source relational database management system. RedLens uses PostgreSQL to persistently store all findings, users, tenants, and classification results, with full support for complex queries and multi-tenant data isolation via foreign key relationships.</div>
+        </div>
+
+        <div class="gloss-letter">R</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">React</div>
+          <div class="gloss-body">A JavaScript library developed by Meta for building user interfaces. RedLens uses React to build the SOC dashboard — a single-page application where components update dynamically in response to new data without requiring a full page reload.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">REST API</div>
+          <div class="gloss-body">A Representational State Transfer API — a standard architectural style for web services that uses HTTP methods (GET, POST, PATCH, DELETE) to perform operations on resources. RedLens exposes a REST API at endpoints like /api/findings/ and /api/auth/login.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Role-Based Access Control (RBAC)</div>
+          <div class="gloss-body">A method of restricting system access based on a user's assigned role. RedLens supports three roles — admin, analyst, and viewer — each with different permissions for submitting findings, managing statuses, and accessing administrative functions.</div>
+        </div>
+
+        <div class="gloss-letter">S</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">SaaS (Software as a Service)</div>
+          <div class="gloss-body">A software delivery model where the application is hosted in the cloud and accessed via a web browser, rather than installed locally. Users pay a subscription instead of a one-time licence. RedLens is architected to support a SaaS deployment model for its hosted cloud tier.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Semantic Search / Semantic Similarity</div>
+          <div class="gloss-body">Finding matches based on meaning rather than exact keywords. "Open RDP port with weak password" and "Remote Desktop Protocol with default credentials" mean the same thing but share few words. Semantic search understands they are equivalent. This is how RedLens classifies findings — by meaning, not by word matching.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">sentence-transformers</div>
+          <div class="gloss-body">A Python library that provides pre-trained models for converting sentences into dense vector embeddings. RedLens uses the all-MiniLM-L6-v2 model, a compact but highly accurate model that maps sentences to a 384-dimensional vector space, enabling fast and precise semantic similarity comparisons.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">SIEM (Security Information and Event Management)</div>
+          <div class="gloss-body">A category of security software that collects and analyses log data from across an organisation's infrastructure in real time to detect threats, generate alerts, and support incident response. RedLens V2.0 roadmap includes SIEM-like capabilities including log ingestion and detection rule engines.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">SOC (Security Operations Centre)</div>
+          <div class="gloss-body">A centralised team — or platform — responsible for continuously monitoring an organisation's security posture, detecting threats, and responding to incidents. The RedLens dashboard is designed to mimic the real-time visibility of an enterprise SOC, making that capability accessible without the enterprise headcount.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">SQLAlchemy</div>
+          <div class="gloss-body">A Python SQL toolkit and Object Relational Mapper (ORM) that lets developers interact with the database using Python objects instead of raw SQL queries. RedLens uses SQLAlchemy to define models (User, Tenant, Finding) and perform all database operations in a clean, database-agnostic way.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">STIX (Structured Threat Information eXpression)</div>
+          <div class="gloss-body">A standardised language for describing cyber threat intelligence. MITRE distributes its ATT&CK dataset in STIX format via the CTI GitHub repository. RedLens parses this STIX data to build its live technique library for the AI classifier.</div>
+        </div>
+
+        <div class="gloss-letter">T</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Tactic (MITRE ATT&CK)</div>
+          <div class="gloss-body">The high-level objective an adversary is trying to achieve — the "why" behind an attack action. MITRE ATT&CK defines 14 tactics including Reconnaissance, Initial Access, Execution, Persistence, Privilege Escalation, and Exfiltration. Each tactic contains multiple techniques describing how that objective can be achieved.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Technique (MITRE ATT&CK)</div>
+          <div class="gloss-body">A specific method an adversary uses to achieve a tactic — the "how." Each technique has a unique ID (e.g. T1190 for Exploit Public-Facing Application). There are over 700 techniques in the Enterprise ATT&CK matrix. RedLens maps every finding to the most semantically similar technique ID.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Threat Intelligence</div>
+          <div class="gloss-body">Evidence-based knowledge about existing or emerging threats to systems and data — including context, mechanisms, indicators, and actionable advice. RedLens enriches raw vulnerability findings with threat intelligence by placing them within the MITRE ATT&CK framework and Cyber Kill Chain.</div>
+        </div>
+
+        <div class="gloss-letter">V</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Vector (in Machine Learning)</div>
+          <div class="gloss-body">An ordered list of numbers that represents a data point in a mathematical space. In RedLens, each text finding is converted into a 384-number vector. The closer two vectors are in this space, the more similar their meanings. Finding the nearest vector is how the AI classifier identifies the matching MITRE technique.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">Vulnerability</div>
+          <div class="gloss-body">A weakness in a system, application, or network that could be exploited by an attacker to gain unauthorised access, cause damage, or steal data. RedLens accepts vulnerability descriptions as input and enriches them with adversarial context — turning a raw finding into an intelligence-grade report entry.</div>
+        </div>
+
+        <div class="gloss-letter">W</div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">WebSocket</div>
+          <div class="gloss-body">A communication protocol that provides a persistent, two-way connection between a browser and a server, allowing the server to push data to the client instantly without the client needing to refresh or poll. RedLens uses WebSockets (via Flask-SocketIO and socket.io-client) to deliver live alert notifications to the SOC dashboard the moment a new finding is classified.</div>
+        </div>
+
+        <div class="gloss-entry">
+          <div class="gloss-term">WSL (Windows Subsystem for Linux)</div>
+          <div class="gloss-body">A compatibility layer in Windows 10 and 11 that allows Linux distributions to run natively inside Windows without a virtual machine. Docker Desktop on Windows requires WSL 2 to run containers. The RedLens installation guide covers WSL setup for Windows users.</div>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- Closing -->
+    <div class="closing">
+      <div class="closing-kicker">Available Now</div>
+      <h2 class="closing-title">RedLens Pro<br><em style="color:var(--red);">V1.0</em></h2>
+      <p class="closing-sub">The AI that maps your vulnerabilities to the adversary's playbook. Built by one researcher. Ready for the world.</p>
+      <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+        <a href="https://www.linkedin.com/in/bernard-ogak-2b9175379/" class="cta-link" target="_blank">
+          LinkedIn Profile
+          <span>→</span>
+        </a>
+        <a href="https://github.com/ogakbernard-dev-ops" class="cta-link" target="_blank" style="background:#1e293b; border:1px solid rgba(255,255,255,0.1);">
+          GitHub Repository
+          <span>→</span>
+        </a>
+        <a href="https://x.com/BernardOgak" class="cta-link" target="_blank" style="background:#0f172a; border:1px solid rgba(255,255,255,0.1);">
+          𝕏 Follow
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="sidebar-card">
+      <div class="sidebar-label">Contents</div>
+      <a href="#problem" class="toc-item">
+        <span class="toc-num">01</span>
+        <span>The Problem With Cybersecurity Today</span>
+      </a>
+      <a href="#what" class="toc-item">
+        <span class="toc-num">02</span>
+        <span>What is RedLens Pro?</span>
+      </a>
+      <a href="#tech" class="toc-item">
+        <span class="toc-num">03</span>
+        <span>The Technology Behind It</span>
+      </a>
+      <a href="#developer" class="toc-item">
+        <span class="toc-num">04</span>
+        <span>The Developer</span>
+      </a>
+      <a href="#market" class="toc-item">
+        <span class="toc-num">05</span>
+        <span>The Market Opportunity</span>
+      </a>
+      <a href="#demo" class="toc-item">
+        <span class="toc-num">06</span>
+        <span>RedLens in Action</span>
+      </a>
+      <a href="#roadmap" class="toc-item">
+        <span class="toc-num">07</span>
+        <span>Roadmap &amp; What's Next</span>
+      </a>
+      <a href="#pricing" class="toc-item">
+        <span class="toc-num">08</span>
+        <span>Sustainability Model</span>
+      </a>
+      <a href="#specs" class="toc-item">
+        <span class="toc-num">09</span>
+        <span>Technical Specifications</span>
+      </a>
+      <a href="#significance" class="toc-item">
+        <span class="toc-num">10</span>
+        <span>Why This Matters</span>
+      </a>
+      <a href="#glossary" class="toc-item">
+        <span class="toc-num">11</span>
+        <span>Glossary of Terms</span>
+      </a>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-label">Release Info</div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Version</span>
+        <span class="sidebar-stat-val red">V1.0.0</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Released</span>
+        <span class="sidebar-stat-val">2025</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">License</span>
+        <span class="sidebar-stat-val">MIT</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Platforms</span>
+        <span class="sidebar-stat-val teal">All OS</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Stack</span>
+        <span class="sidebar-stat-val">Flask + React</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Database</span>
+        <span class="sidebar-stat-val">PostgreSQL 15</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">AI Model</span>
+        <span class="sidebar-stat-val">MiniLM-L6-v2</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">MITRE Techniques</span>
+        <span class="sidebar-stat-val gold">700+</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Deployment</span>
+        <span class="sidebar-stat-val teal">Docker / AWS</span>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-label">Developer</div>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7C2D12,var(--red));display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;color:#fff;font-size:18px;flex-shrink:0;">B</div>
+        <div>
+          <div style="font-size:14px;font-weight:500;color:var(--bright);">Bernard Ogak</div>
+          <div style="font-size:11px;color:var(--muted);">Nairobi, Kenya</div>
+        </div>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Role</span>
+        <span class="sidebar-stat-val" style="font-family:'DM Sans',sans-serif;font-size:11px;">Data Analyst</span>
+      </div>
+      <div class="sidebar-stat">
+        <span class="sidebar-stat-key">Research</span>
+        <span class="sidebar-stat-val" style="font-family:'DM Sans',sans-serif;font-size:11px;">AI · Cybersecurity</span>
+      </div>
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+        <a href="https://www.linkedin.com/in/bernard-ogak-2b9175379/" target="_blank"
+          style="display:block;text-align:center;padding:10px;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.25);border-radius:3px;color:var(--red);font-size:12px;text-decoration:none;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;transition:background 0.2s;">
+          LinkedIn →
+        </a>
+        <a href="https://github.com/ogakbernard-dev-ops" target="_blank"
+          style="display:block;text-align:center;padding:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#94a3b8;font-size:12px;text-decoration:none;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;transition:background 0.2s;">
+          GitHub →
+        </a>
+        <a href="https://x.com/BernardOgak" target="_blank"
+          style="display:block;text-align:center;padding:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:3px;color:#64748b;font-size:12px;text-decoration:none;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;transition:background 0.2s;">
+          𝕏 Twitter →
+        </a>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-brand">RedLens Pro</div>
+  <span>Built by Bernard Ogak · Nairobi, Kenya · 2025</span>
+  <span style="display:flex; gap:20px; align-items:center;">
+    <a href="https://www.linkedin.com/in/bernard-ogak-2b9175379/" target="_blank" style="color:var(--muted); text-decoration:none; font-size:12px; transition:color 0.2s;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">LinkedIn</a>
+    <a href="https://github.com/ogakbernard-dev-ops" target="_blank" style="color:var(--muted); text-decoration:none; font-size:12px; transition:color 0.2s;" onmouseover="this.style.color='#f1f5f9'" onmouseout="this.style.color='var(--muted)'">GitHub</a>
+    <a href="https://x.com/BernardOgak" target="_blank" style="color:var(--muted); text-decoration:none; font-size:12px; transition:color 0.2s;" onmouseover="this.style.color='#f1f5f9'" onmouseout="this.style.color='var(--muted)'">𝕏 Twitter</a>
+    <span>AI · Cybersecurity · Open Source</span>
+  </span>
+</footer>
+
+</body>
+</html>
